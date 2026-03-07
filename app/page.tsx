@@ -1,7 +1,9 @@
 "use client";
 import Link from 'next/link'
-import { ArrowRight, Leaf, Recycle, Factory, Coins, TrendingUp, Scan, Mic } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { ArrowRight, Leaf, Recycle, Factory, Coins, TrendingUp, Scan, Mic, Globe, ChevronDown } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useLanguage } from './context/LanguageContext'
 
 import { ThreeDBackground } from './components/ThreeDBackground'
 import { ProductCarousel } from './components/ProductCarousel'
@@ -12,6 +14,16 @@ import { Testimonials } from './components/Testimonials'
 import { Footer } from './components/Footer'
 
 export default function Home() {
+    const { language, setLanguage, t } = useLanguage();
+    const [isLangOpen, setIsLangOpen] = useState(false);
+
+    const languages = [
+        { code: 'en', name: 'English', flag: '🇺🇸' },
+        { code: 'hi', name: 'हिंदी (Hindi)', flag: '🇮🇳' },
+        { code: 'ta', name: 'தமிழ் (Tamil)', flag: '🇮🇳' }
+    ];
+
+    const currentLang = languages.find(l => l.code === language) || languages[0];
     return (
         <main className="min-h-screen flex flex-col bg-[#FDFBF7] relative overflow-hidden">
             <ThreeDBackground />
@@ -34,16 +46,53 @@ export default function Home() {
 
                     {/* Links - Hidden on mobile */}
                     <div className="hidden md:flex items-center gap-1 mr-2">
-                        <Link href="/how-it-works" className="px-4 py-2 rounded-full text-sm font-medium text-sand-600 hover:text-earth-900 hover:bg-white/50 transition-all">How it Works</Link>
-                        <Link href="/about" className="px-4 py-2 rounded-full text-sm font-medium text-sand-600 hover:text-earth-900 hover:bg-white/50 transition-all">Impact</Link>
-                        <Link href="/dashboard/buyer" className="px-4 py-2 rounded-full text-sm font-medium text-sand-600 hover:text-earth-900 hover:bg-white/50 transition-all">Marketplace</Link>
+                        <Link href="/how-it-works" className="px-4 py-2 rounded-full text-sm font-medium text-sand-600 hover:text-earth-900 hover:bg-white/50 transition-all">{t('nav_how_it_works')}</Link>
+                        <Link href="/about" className="px-4 py-2 rounded-full text-sm font-medium text-sand-600 hover:text-earth-900 hover:bg-white/50 transition-all">{t('nav_about')}</Link>
+                        <Link href="/dashboard/buyer" className="px-4 py-2 rounded-full text-sm font-medium text-sand-600 hover:text-earth-900 hover:bg-white/50 transition-all">{t('nav_marketplace')}</Link>
+                    </div>
+
+                    {/* Language Switcher */}
+                    <div className="relative mr-2">
+                        <button
+                            onClick={() => setIsLangOpen(!isLangOpen)}
+                            className="flex items-center gap-2 px-3 py-2 rounded-full bg-earth-50 text-earth-700 hover:bg-earth-100 transition-all text-xs font-bold border border-earth-100"
+                        >
+                            <Globe size={14} />
+                            {currentLang.code.toUpperCase()}
+                            <ChevronDown size={12} className={`transition-transform ${isLangOpen ? 'rotate-180' : ''}`} />
+                        </button>
+
+                        <AnimatePresence>
+                            {isLangOpen && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                    className="absolute top-full mt-2 left-0 w-40 bg-white rounded-2xl shadow-2xl border border-earth-100 py-2 overflow-hidden z-[100]"
+                                >
+                                    {languages.map((lang) => (
+                                        <button
+                                            key={lang.code}
+                                            onClick={() => {
+                                                setLanguage(lang.code as any);
+                                                setIsLangOpen(false);
+                                            }}
+                                            className={`w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors ${language === lang.code ? 'bg-earth-50 text-earth-900 font-bold' : 'text-earth-600 hover:bg-earth-50'}`}
+                                        >
+                                            <span>{lang.flag}</span>
+                                            {lang.name}
+                                        </button>
+                                    ))}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
 
                     {/* Actions */}
                     <div className="flex items-center gap-2 pl-4 border-l border-sand-200">
-                        <Link href="/login" className="px-5 py-2 rounded-full text-sm font-semibold text-earth-700 hover:bg-earth-50 transition-colors">Log in</Link>
-                        <Link href="/register" className="px-5 py-2.5 rounded-full bg-earth-900 text-white text-sm font-semibold hover:bg-black transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5">
-                            Get Started
+                        <Link href="/login" className="px-5 py-2 rounded-full text-sm font-semibold text-earth-700 hover:bg-earth-50 transition-colors uppercase tracking-tight">{t('nav_login')}</Link>
+                        <Link href="/register" className="px-5 py-2.5 rounded-full bg-earth-900 text-white text-sm font-semibold hover:bg-black transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 whitespace-nowrap">
+                            {t('nav_get_started')}
                         </Link>
                     </div>
                 </nav>
@@ -61,47 +110,30 @@ export default function Home() {
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 backdrop-blur-sm border border-white/40 text-earth-800 text-sm font-medium mb-8 shadow-sm"
                     >
                         <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                        Live Biomass Marketplace
+                        {t('hero_badge')}
                     </motion.div>
 
-                    <h1 className="text-5xl md:text-7xl font-black text-earth-900 tracking-tighter mb-6 leading-[0.95]">
+                    <h1 className="text-5xl md:text-7xl font-black text-earth-900 tracking-tighter mb-6 leading-[0.95] min-h-[1.2em]">
                         <motion.span
-                            initial={{ opacity: 0, y: 50 }}
+                            key={language}
+                            initial={{ opacity: 0, y: 30 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
+                            transition={{ duration: 0.8, ease: "easeOut" }}
                             className="block"
                         >
-                            Convert Crop Waste
-                        </motion.span>
-                        <motion.span
-                            initial={{ opacity: 0, y: 50 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
-                            className="block text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-earth-600 relative pb-2"
-                        >
-                            Into Cash.
-                            <svg className="absolute w-2/3 h-3 bottom-1 left-0 text-yellow-500/50" viewBox="0 0 100 10" preserveAspectRatio="none">
-                                <motion.path
-                                    d="M0 5 Q 50 15 100 5"
-                                    stroke="currentColor"
-                                    strokeWidth="8"
-                                    fill="none"
-                                    initial={{ pathLength: 0 }}
-                                    animate={{ pathLength: 1 }}
-                                    transition={{ duration: 1, delay: 1 }}
-                                />
-                            </svg>
+                            {t('hero_title')}
                         </motion.span>
                     </h1>
 
-                    <div className="overflow-hidden mb-10">
+                    <div className="overflow-hidden mb-10 min-h-[3.5em]">
                         <motion.p
-                            initial={{ opacity: 0, y: 30 }}
+                            key={language}
+                            initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.7 }}
+                            transition={{ duration: 0.5, delay: 0.1 }}
                             className="text-lg md:text-xl text-earth-700 max-w-lg font-medium leading-relaxed"
                         >
-                            Stop burning. Start earning. Connects farmers directly to bio-energy industries with our AI-powered autonomous supply chain.
+                            {t('hero_subtitle')}
                         </motion.p>
                     </div>
 
@@ -112,7 +144,7 @@ export default function Home() {
                             transition={{ duration: 0.6, delay: 0.9 }}
                         >
                             <Link href="/dashboard?role=farmer" className="group relative px-8 py-4 bg-earth-900 text-white rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1 inline-flex items-center gap-2">
-                                Sell Waste <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                                {t('hero_cta_primary')} <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
                             </Link>
                         </motion.div>
 
@@ -122,7 +154,7 @@ export default function Home() {
                             transition={{ duration: 0.6, delay: 1 }}
                         >
                             <Link href="/dashboard?role=buyer" className="group px-8 py-4 bg-white text-earth-900 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl border border-earth-100 transition-all hover:-translate-y-1 inline-block">
-                                Buy Biomass
+                                {t('hero_cta_secondary')}
                             </Link>
                         </motion.div>
                     </div>
@@ -153,8 +185,8 @@ export default function Home() {
                                 <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-earth-600 mb-6 shadow-sm">
                                     <Coins size={32} />
                                 </div>
-                                <h3 className="text-3xl font-bold text-earth-900 mb-3">Instant Valuation</h3>
-                                <p className="text-earth-600 leading-relaxed font-medium">Our AI analyzes your crop waste and gives you a fair market price instantly.</p>
+                                <h3 className="text-3xl font-bold text-earth-900 mb-3">{t('feat_instant_val')}</h3>
+                                <p className="text-earth-600 leading-relaxed font-medium">{t('feat_instant_val_desc')}</p>
                             </div>
                         </div>
                     </TiltCard>
@@ -167,8 +199,8 @@ export default function Home() {
                                 <div className="w-16 h-16 bg-green-500 text-white rounded-2xl flex items-center justify-center mb-6 shadow-md">
                                     <Leaf size={32} />
                                 </div>
-                                <h3 className="text-3xl font-bold text-white mb-3">Zero Burning</h3>
-                                <p className="text-earth-200 leading-relaxed font-medium">Save the soil and the air. Every ton sold is a ton not removed by fire.</p>
+                                <h3 className="text-3xl font-bold text-white mb-3">{t('feat_zero_burning')}</h3>
+                                <p className="text-earth-200 leading-relaxed font-medium">{t('feat_zero_burning_desc')}</p>
                             </div>
                             <div className="w-full h-1 bg-white/20 rounded-full overflow-hidden mt-6">
                                 <motion.div
@@ -188,8 +220,8 @@ export default function Home() {
                                 <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-earth-600 mb-6 shadow-sm">
                                     <Factory size={32} />
                                 </div>
-                                <h3 className="text-3xl font-bold text-earth-900 mb-3">Industry Ready</h3>
-                                <p className="text-earth-600 leading-relaxed font-medium">Direct connection to bio-energy plants and paper mills needing your raw material.</p>
+                                <h3 className="text-3xl font-bold text-earth-900 mb-3">{t('feat_industry_ready')}</h3>
+                                <p className="text-earth-600 leading-relaxed font-medium">{t('feat_industry_ready_desc')}</p>
                             </div>
                         </div>
                     </TiltCard>
@@ -202,8 +234,8 @@ export default function Home() {
                                 <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-earth-600 mb-6 shadow-sm">
                                     <TrendingUp size={32} />
                                 </div>
-                                <h3 className="text-3xl font-bold text-earth-900 mb-3">AI Price Prediction</h3>
-                                <p className="text-earth-600 leading-relaxed font-medium">Get accurate market forecasts to decide the best time to sell your harvest waste.</p>
+                                <h3 className="text-3xl font-bold text-earth-900 mb-3">{t('feat_price_pred')}</h3>
+                                <p className="text-earth-600 leading-relaxed font-medium">{t('feat_price_pred_desc')}</p>
                             </div>
                         </div>
                     </TiltCard>
@@ -216,8 +248,8 @@ export default function Home() {
                                 <div className="w-16 h-16 bg-green-500 text-white rounded-2xl flex items-center justify-center mb-6 shadow-md">
                                     <Scan size={32} />
                                 </div>
-                                <h3 className="text-3xl font-bold text-white mb-3">Smart Classification</h3>
-                                <p className="text-earth-200 leading-relaxed font-medium">Snap a photo. Our AI instantly calls out the waste type, quality, and estimated value.</p>
+                                <h3 className="text-3xl font-bold text-white mb-3">{t('feat_smart_class')}</h3>
+                                <p className="text-earth-200 leading-relaxed font-medium">{t('feat_smart_class_desc')}</p>
                             </div>
                             <div className="w-full h-1 bg-white/20 rounded-full overflow-hidden mt-6 relative">
                                 <motion.div
@@ -242,8 +274,8 @@ export default function Home() {
                                 <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-earth-600 mb-6 shadow-sm">
                                     <Mic size={32} />
                                 </div>
-                                <h3 className="text-3xl font-bold text-earth-900 mb-3">Voice Assistant</h3>
-                                <p className="text-earth-600 leading-relaxed font-medium">Navigate effortlessly. Just speak to list your produce or check prices in your language.</p>
+                                <h3 className="text-3xl font-bold text-earth-900 mb-3">{t('feat_voice_ast')}</h3>
+                                <p className="text-earth-600 leading-relaxed font-medium">{t('feat_voice_ast_desc')}</p>
                             </div>
                         </div>
                     </TiltCard>
@@ -280,10 +312,10 @@ export default function Home() {
                             viewport={{ once: true }}
                             className="text-earth-300 font-bold tracking-wider uppercase text-sm mb-4 block"
                         >
-                            Real Impact
+                            {t('impact_label')}
                         </motion.span>
                         <h2 className="text-4xl md:text-5xl font-black mb-6">
-                            <TextReveal className="justify-center gap-x-2">From Waste to Worth</TextReveal>
+                            <TextReveal className="justify-center gap-x-2">{t('impact_title')}</TextReveal>
                         </h2>
                         <motion.p
                             initial={{ opacity: 0 }}
@@ -292,7 +324,7 @@ export default function Home() {
                             transition={{ delay: 0.3 }}
                             className="text-earth-200 text-lg max-w-2xl mx-auto"
                         >
-                            See how stubble is transformed into valuable eco-friendly products, creating a circular economy that benefits everyone.
+                            {t('impact_desc')}
                         </motion.p>
                     </div>
 

@@ -1,57 +1,58 @@
-"use client";
 import React from "react";
 import { motion } from "framer-motion";
 import { Quote, Play, TrendingUp, MapPin, Leaf } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
 
 const testimonials = [
     {
         name: "Rajesh Kumar",
         location: "Punjab, India",
         earnings: "₹45,000",
-        role: "Wheat Farmer (15 Acres)",
+        role_key: "feat_farmer",
         image: "/images/rajesh.png",
-        quote: "I used to pay fines for burning stubble. Now, StubbleX pays me for it. Last season, I cleared my debt just by selling waste I used to burn.",
+        quote_key: "testi_quote_rajesh",
         impact: "Stopped 12 tons of CO2"
     },
     {
         name: "Sunita Devi",
         location: "Haryana, India",
         earnings: "₹28,000",
-        role: "Paddy Farmer (8 Acres)",
+        role_key: "feat_farmer",
         image: "/images/sunita.png",
-        quote: "The pickup was arranged within 24 hours. The money was credited to my bank account instantly. It's safe, legal, and profitable.",
+        quote_key: "testi_quote_sunita",
         impact: "Stopped 8 tons of CO2"
     },
     {
         name: "Vikram Singh",
         location: "Uttar Pradesh",
         earnings: "₹1.2 Lakh",
-        role: "Co-operative Head",
+        role_key: "Co-operative Head",
         image: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&q=80&w=200&h=200",
-        quote: "We aggregated stubble from 20 small farmers. Selling in bulk to the bio-energy plant via StubbleX gave us the best market rate.",
+        quote_key: "testi_quote_vikram",
         impact: "Stopped 40 tons of CO2"
     },
     {
         name: "Amandeep Singh",
         location: "Punjab, India",
         earnings: "₹52,000",
-        role: "Mixed Crop Farmer",
+        role_key: "Mixed Crop Farmer",
         image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200&h=200",
-        quote: "Previously, managing waste was a headache. Now it's a revenue stream. The app is so easy to use even for my father.",
+        quote_key: "testi_quote_amandeep",
         impact: "Stopped 15 tons of CO2"
     },
     {
         name: "Meera Reddy",
         location: "Telangana, India",
         earnings: "₹35,000",
-        role: "Organic Farmer",
+        role_key: "Organic Farmer",
         image: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&q=80&w=200&h=200",
-        quote: "StubbleX connected me directly to paper mills. Better prices, no middlemen, and I feel good about helping the environment.",
+        quote_key: "testi_quote_meera",
         impact: "Stopped 10 tons of CO2"
     }
 ];
 
 export const Testimonials = () => {
+    const { t } = useLanguage();
     // Duplicate to ensure smooth infinite scroll
     const scrollingTestimonials = [...testimonials, ...testimonials];
 
@@ -72,7 +73,7 @@ export const Testimonials = () => {
                         viewport={{ once: true }}
                         className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100/80 text-green-800 text-xs font-bold uppercase tracking-wider mb-4 border border-green-200"
                     >
-                        <TrendingUp size={14} /> Real Income
+                        <TrendingUp size={14} /> {t('testi_label')}
                     </motion.div>
 
                     <motion.h2
@@ -82,12 +83,14 @@ export const Testimonials = () => {
                         transition={{ delay: 0.1 }}
                         className="text-4xl md:text-5xl font-black text-earth-900 mb-6"
                     >
-                        Harvesting <span className="text-green-600 relative inline-block">
-                            Wealth
+                        {t('testi_title_part1')}{' '}
+                        <span className="text-green-600 relative inline-block">
+                            {t('testi_title_part2')}
                             <svg className="absolute w-full h-3 -bottom-1 left-0 text-yellow-400/60" viewBox="0 0 100 10" preserveAspectRatio="none">
                                 <path d="M0 5 Q 50 15 100 5" stroke="currentColor" strokeWidth="8" fill="none" />
                             </svg>
-                        </span> From Waste.
+                        </span>{' '}
+                        {t('testi_title_part3')}
                     </motion.h2>
 
                     <motion.p
@@ -97,7 +100,7 @@ export const Testimonials = () => {
                         transition={{ delay: 0.2 }}
                         className="text-earth-600 text-lg max-w-2xl mx-auto"
                     >
-                        Join over 5,000+ farmers turning a storage headache into a steady new income stream.
+                        {t('testi_subtitle')}
                     </motion.p>
                 </div>
 
@@ -122,7 +125,7 @@ export const Testimonials = () => {
                         }}
                         whileHover={{ animationPlayState: "paused" }}
                     >
-                        {scrollingTestimonials.map((t, i) => (
+                        {scrollingTestimonials.map((item, i) => (
                             <div
                                 key={i}
                                 className="bg-white rounded-[2rem] p-8 shadow-xl shadow-earth-900/5 border border-earth-100 flex flex-col h-full relative group shrink-0 w-[400px]"
@@ -136,7 +139,7 @@ export const Testimonials = () => {
                                 <div className="flex items-center gap-4 mb-6 z-10">
                                     <div className="relative">
                                         <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-lg">
-                                            <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
+                                            <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                                         </div>
                                         <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-1 shadow-sm">
                                             <div className="bg-green-500 w-4 h-4 rounded-full flex items-center justify-center">
@@ -145,9 +148,9 @@ export const Testimonials = () => {
                                         </div>
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-lg text-earth-900 leading-tight">{t.name}</h3>
+                                        <h3 className="font-bold text-lg text-earth-900 leading-tight">{item.name}</h3>
                                         <div className="flex items-center gap-1 text-earth-500 text-xs mt-1">
-                                            <MapPin size={12} /> {t.location}
+                                            <MapPin size={12} /> {item.location}
                                         </div>
                                     </div>
                                 </div>
@@ -155,14 +158,14 @@ export const Testimonials = () => {
                                 {/* Earnings Badge */}
                                 <div className="mb-6 flex items-start">
                                     <div className="bg-green-50 rounded-2xl p-4 border border-green-100 w-full transition-colors duration-300">
-                                        <span className="text-xs font-semibold text-green-700 uppercase tracking-wider mb-1 block">Season Earnings</span>
-                                        <div className="text-3xl font-black text-green-700 tracking-tight">{t.earnings}</div>
+                                        <span className="text-xs font-semibold text-green-700 uppercase tracking-wider mb-1 block">{t('testi_earnings')}</span>
+                                        <div className="text-3xl font-black text-green-700 tracking-tight">{item.earnings}</div>
                                     </div>
                                 </div>
 
                                 {/* Quote */}
                                 <p className="text-earth-600 italic leading-relaxed mb-6 font-medium flex-grow">
-                                    "{t.quote}"
+                                    "{t(item.quote_key)}"
                                 </p>
 
                                 {/* Divider */}
@@ -170,9 +173,9 @@ export const Testimonials = () => {
 
                                 {/* Footer Stats */}
                                 <div className="flex justify-between items-center text-xs font-medium">
-                                    <span className="text-earth-400">{t.role}</span>
+                                    <span className="text-earth-400">{t(item.role_key)}</span>
                                     <span className="text-green-600 flex items-center gap-1 bg-green-50 px-2 py-1 rounded-lg">
-                                        <Leaf size={12} /> {t.impact}
+                                        <Leaf size={12} /> {item.impact}
                                     </span>
                                 </div>
                             </div>

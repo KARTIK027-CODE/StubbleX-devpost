@@ -10,6 +10,8 @@ export const metadata: Metadata = {
     description: 'The sustainable marketplace connecting farmers with industries to eliminate stubble burning.',
 }
 
+import { LanguageProvider } from './context/LanguageContext'
+
 export default function RootLayout({
     children,
 }: {
@@ -17,7 +19,11 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en">
-            <body className={`${inter.variable} ${outfit.variable} font-sans bg-earth-50 text-earth-900`}>{children}</body>
+            <body className={`${inter.variable} ${outfit.variable} font-sans bg-earth-50 text-earth-900`}>
+                <LanguageProvider>
+                    {children}
+                </LanguageProvider>
+            </body>
         </html>
     )
 }
